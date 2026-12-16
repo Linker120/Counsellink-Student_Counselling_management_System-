@@ -116,3 +116,7 @@ Counselling records and session notes can contain sensitive personal information
 ## License
 
 No license is currently specified in this repository. Contact the project owner before redistributing or reusing the code.
+
+THANKS FOR VISITING MY REPOSITORY
+---
+
