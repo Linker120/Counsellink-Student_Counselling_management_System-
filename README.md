@@ -14,9 +14,22 @@ A role-based web application for coordinating student counselling, appointments,
 
 ## Application preview
 
-![CounselLink login page](docs/images/counsellink-login.png)
+Screenshots provided for the project:
 
-*CounselLink sign-in screen, captured from the running application.*
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/login.png" alt="CounselLink login screen" width="100%"><br><strong>Login</strong></td>
+    <td align="center" width="50%"><img src="docs/images/student%20register.png" alt="Student account registration form" width="100%"><br><strong>Student registration</strong></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/admin%20dashboard.png" alt="Administrator dashboard with appointment overview" width="100%"><br><strong>Administrator dashboard</strong></td>
+    <td align="center" width="50%"><img src="docs/images/Report%20(2).png" alt="Appointment and counselling reports" width="100%"><br><strong>Reports</strong></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/counsellor.png" alt="Counsellor dashboard and appointment reminders" width="100%"><br><strong>Counsellor dashboard</strong></td>
+    <td align="center" width="50%"><img src="docs/images/student.png" alt="Student dashboard and upcoming appointments" width="100%"><br><strong>Student dashboard</strong></td>
+  </tr>
+</table>
 
 ## Overview
 
