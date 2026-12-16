@@ -1,0 +1,91 @@
+@model StudentDetailsViewModel
+@{
+    var s = Model.Student;
+    ViewData["Title"] = s.FullName;
+    bool isAdmin = User.IsInRole("Administrator");
+    string myCounsellorId = User.FindFirst("CounsellorId")?.Value;
+}
+
+<div class="page-header">
+    <h1>@s.FullName</h1>
+    <div class="d-print-none">
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()">Print</button>
+        @if (User.IsInRole("Administrator"))
+        {
+            <a asp-action="Edit" asp-route-id="@s.StudentId" class="btn btn-warning">Edit</a>
+            <a asp-action="Delete" asp-route-id="@s.StudentId" class="btn btn-danger">Delete</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">&larr; Back to list</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0">Student record</h5></div>
+            <div class="card-body">
+                <dl class="row details mb-0">
+                    <dt class="col-5">Registration No.</dt><dd class="col-7">@s.RegistrationNumber</dd>
+                    <dt class="col-5">Gender</dt><dd class="col-7">@s.Gender</dd>
+                    <dt class="col-5">Date of Birth</dt><dd class="col-7">@(s.DateOfBirth?.ToString("dd MMM yyyy") ?? "-")</dd>
+                    <dt class="col-5">Email</dt><dd class="col-7">@s.Email</dd>
+                    <dt class="col-5">Phone</dt><dd class="col-7">@s.PhoneNumber</dd>
+                    <dt class="col-5">Faculty</dt><dd class="col-7">@s.Faculty</dd>
+                    <dt class="col-5">Academic Year</dt><dd class="col-7">@s.AcademicYearText</dd>
+                    <dt class="col-5">Status</dt>
+                    <dd class="col-7">
+                        @if (s.IsActive) { <span class="badge text-bg-success">Active</span> }
+                        else { <span class="badge text-bg-secondary">Inactive</span> }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Appointments (@Model.Appointments.Count)</h5>
+                @if (s.IsActive)
+                {
+                    <a class="btn btn-sm btn-primary" asp-controller="Appointments" asp-action="Create" asp-route-studentId="@s.StudentId">+ Book appointment</a>
+                }
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>Date</th><th>Time</th><th>Counsellor</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        @if (Model.Appointments.Count == 0)
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">This student has no appointments yet.</td></tr>
+                        }
+                        @foreach (var a in Model.Appointments)
+                        {
+                            <tr>
+                                <td>@a.AppointmentDate?.ToString("dd MMM yyyy")</td>
+                                <td>@a.AppointmentTime?.ToString(@"hh\:mm")</td>
+                                <td>@a.CounsellorName</td>
+                                <td><partial name="_StatusBadge" model="a.Status" /></td>
+                                <td class="text-end">
+                                    @if (isAdmin || a.CounsellorId?.ToString() == myCounsellorId)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.AppointmentId">View</a>
+                                        <form asp-controller="Appointments" asp-action="ChangeStatus" asp-route-id="@a.AppointmentId" method="post" class="dropdown d-inline-block d-print-none">
+                                            <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Change status</button>
+                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                @foreach (var newStatus in new[] { "Pending", "Confirmed", "Completed" })
+                                                {
+                                                    <li><button type="submit" name="status" value="@newStatus" class="dropdown-item" disabled="@(a.Status == newStatus)">@newStatus</button></li>
+                                                }
+                                            </ul>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

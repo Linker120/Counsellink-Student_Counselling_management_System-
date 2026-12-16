@@ -1,0 +1,65 @@
+@model CounsellorDetailsViewModel
+@{
+    var c = Model.Counsellor;
+    ViewData["Title"] = c.FullName;
+}
+
+<div class="page-header">
+    <h1>@c.FullName</h1>
+    <div>
+        @if (User.IsInRole("Administrator"))
+        {
+            <a asp-action="Edit" asp-route-id="@c.CounsellorId" class="btn btn-primary">Edit</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">&larr; Back to list</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0">Counsellor</h5></div>
+            <div class="card-body">
+                <dl class="row details mb-0">
+                    <dt class="col-5">Login account</dt><dd class="col-7">@c.Username</dd>
+                    <dt class="col-5">Employee No.</dt><dd class="col-7">@c.EmployeeNumber</dd>
+                    <dt class="col-5">Gender</dt><dd class="col-7">@c.Gender</dd>
+                    <dt class="col-5">Specialization</dt><dd class="col-7">@c.Specialization</dd>
+                    <dt class="col-5">Qualification</dt><dd class="col-7">@c.Qualification</dd>
+                    <dt class="col-5">Email</dt><dd class="col-7">@c.Email</dd>
+                    <dt class="col-5">Phone</dt><dd class="col-7">@c.PhoneNumber</dd>
+                    <dt class="col-5">Office</dt><dd class="col-7">@c.OfficeLocation</dd>
+                    <dt class="col-5">Working hours</dt><dd class="col-7">@c.WorkingHours</dd>
+                    <dt class="col-5">Status</dt><dd class="col-7">@(c.IsActive ? "Active" : "Inactive")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0">Appointments (@Model.Appointments.Count)</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>Date</th><th>Time</th><th>Student</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        @if (Model.Appointments.Count == 0)
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">No appointments yet.</td></tr>
+                        }
+                        @foreach (var a in Model.Appointments)
+                        {
+                            <tr>
+                                <td>@a.AppointmentDate?.ToString("dd MMM yyyy")</td>
+                                <td>@a.AppointmentTime?.ToString(@"hh\:mm")</td>
+                                <td>@a.StudentName</td>
+                                <td><partial name="_StatusBadge" model="a.Status" /></td>
+                                <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.AppointmentId">View</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

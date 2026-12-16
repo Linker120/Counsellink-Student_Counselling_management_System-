@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="card border-danger shadow-sm">
+    <div class="card-header text-bg-danger">
+        <h5 class="mb-0">Something went wrong</h5>
+    </div>
+    <div class="card-body">
+        <p class="lead">The application could not complete your request. Usually this means the database is not running.</p>
+        <ol class="mb-4">
+            <li>Open the XAMPP Control Panel and click <strong>Start</strong> next to MySQL.</li>
+            <li>In phpMyAdmin, check that the database <code>counsellink_db</code> exists.</li>
+            <li>Check the connection string in <code>appsettings.json</code>.</li>
+        </ol>
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Try again</a>
+    </div>
+</div>

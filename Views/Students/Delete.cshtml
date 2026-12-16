@@ -1,0 +1,38 @@
+@model Student
+@{
+    ViewData["Title"] = "Delete student";
+    int appointmentCount = ViewData["AppointmentCount"] as int? ?? 0;
+}
+
+<div class="page-header"><h1>Delete student</h1></div>
+
+<div class="card shadow-sm border-danger">
+    <div class="card-header text-bg-danger"><h5 class="mb-0">Are you sure you want to delete this student?</h5></div>
+    <div class="card-body">
+        <dl class="row details">
+            <dt class="col-sm-3">Registration No.</dt><dd class="col-sm-9">@Model.RegistrationNumber</dd>
+            <dt class="col-sm-3">Name</dt><dd class="col-sm-9">@Model.FullName</dd>
+            <dt class="col-sm-3">Email</dt><dd class="col-sm-9">@Model.Email</dd>
+            <dt class="col-sm-3">Faculty / Year</dt><dd class="col-sm-9">@Model.Faculty, @Model.AcademicYearText</dd>
+        </dl>
+
+        @if (appointmentCount > 0)
+        {
+            <div class="alert alert-warning">
+                <strong>This student cannot be deleted.</strong>
+                They have @appointmentCount appointment(s) in the system. Delete those appointments first,
+                or edit the student and switch off <em>Active</em> instead.
+            </div>
+            <a asp-action="Details" asp-route-id="@Model.StudentId" class="btn btn-primary">View appointments</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to list</a>
+        }
+        else
+        {
+            <p class="text-danger fw-semibold">This action cannot be undone.</p>
+            <form asp-action="Delete" asp-route-id="@Model.StudentId" method="post">
+                <button type="submit" class="btn btn-danger">Yes, delete student</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">No, cancel</a>
+            </form>
+        }
+    </div>
+</div>

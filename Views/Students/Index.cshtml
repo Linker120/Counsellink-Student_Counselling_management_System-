@@ -1,0 +1,98 @@
+@model List<Student>
+@{
+    ViewData["Title"] = "Students";
+    string search = ViewData["Search"] as string;
+}
+
+<div class="page-header">
+    <h1>Students</h1>
+    <div class="d-print-none">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">&larr; Back to dashboard</a>
+    @if (User.IsInRole("Administrator"))
+    {
+        <a class="btn btn-primary" asp-action="Create">+ Register new student</a>
+    }
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-sm-8 col-md-6">
+        <input type="search" name="search" value="@search" class="form-control"
+               placeholder="Search by registration number, name, email or faculty" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+        @if (!string.IsNullOrWhiteSpace(search))
+        {
+            <a asp-action="Index" class="btn btn-link">Clear</a>
+        }
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-dark text-white d-flex justify-content-between">
+        <h5 class="mb-0">Registered students</h5>
+        <span>@Model.Count record(s)</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>#</th>
+                        
+                        <th>Registration Number</th>
+                        <th>Gender</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email</th>
+                        <th>Phone Number</th>
+                        <th>Faculty</th>
+                        <th>Academic Year</th>
+                        <th>Date of Birth</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="12"class="text-center text-muted py-4">
+                                @(string.IsNullOrWhiteSpace(search) ? "No registered students found." : $"No students match \"{search}\".")
+                            </td>
+                        </tr>
+                    }
+                    @{ int counter = 1; }
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td data-sort-type="number">@(counter++)</td>
+                            <td class="fw-semibold">@s.RegistrationNumber</td>
+                            <td>@s.Gender</td>
+                            <td>@s.FirstName</td>
+                            <td>@s.LastName</td>
+                            <td>@s.Email</td>
+                            <td>@s.PhoneNumber</td>
+                            <td>@s.Faculty</td>
+                            <td class="text-nowrap" data-sort-type="number" data-sort="@s.AcademicYear">@s.AcademicYearText</td>
+                            <td class="text-nowrap" data-sort="@(s.DateOfBirth == null ? "" : s.DateOfBirth.Value.ToString("yyyy-MM-dd"))">@(s.DateOfBirth == null ? "-" : s.DateOfBirth.Value.ToString("dd MMM yyyy"))</td>
+                            <td>
+                                @if (s.IsActive) { <span class="badge text-bg-success">Active</span> }
+                                else { <span class="badge text-bg-secondary">Inactive</span> }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@s.StudentId">View</a>
+                                @if (User.IsInRole("Administrator"))
+                                {
+                                    <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@s.StudentId">Edit</a>
+                                    <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@s.StudentId">Delete</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

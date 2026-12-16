@@ -1,0 +1,100 @@
+@model Counsellor
+
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="UserId" class="form-label"></label>
+        <select asp-for="UserId" asp-items="ViewBag.Accounts" class="form-select">
+            <option value="">@(Model.CounsellorId != 0 ? "-- Select login account --" : "-- Create a new login account below --")</option>
+        </select>
+        <span asp-validation-for="UserId" class="text-danger small"></span>
+        @if (Model.CounsellorId != 0)
+        {
+            <div class="form-text">Every counsellor must have a login account.</div>
+        }
+        else if (ViewBag.AccountCount == 0)
+        {
+            <div class="alert alert-warning py-2 mb-0 mt-2 small">No unlinked Counsellor account is available. Create the username and password below.</div>
+        }
+        else
+        {
+            <div class="form-text">Choose an available Counsellor account, or create the credentials below.</div>
+        }
+    </div>
+@if (Model.CounsellorId == 0)
+{
+    <div class="col-md-6 mb-3">
+        <label asp-for="NewUsername" class="form-label"></label>
+        <input asp-for="NewUsername" class="form-control" autocomplete="username" />
+        <span asp-validation-for="NewUsername" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="NewPassword" class="form-label"></label>
+        <input asp-for="NewPassword" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="NewPassword" class="text-danger small"></span>
+    </div>
+}
+    <div class="col-md-6 mb-3">
+        <label asp-for="EmployeeNumber" class="form-label required"></label>
+        <input asp-for="EmployeeNumber" class="form-control" placeholder="e.g. EMP_002" />
+        <span asp-validation-for="EmployeeNumber" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="FirstName" class="form-label required"></label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="LastName" class="form-label required"></label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Gender" class="form-label required"></label>
+        <select asp-for="Gender" class="form-select">
+            <option value="">-- Select gender --</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+        </select>
+        <span asp-validation-for="Gender" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Specialization" class="form-label required"></label>
+        <select asp-for="Specialization" class="form-select">
+            <option value="">-- Select specialization --</option>
+            <option value="Academic">Academic</option>
+            <option value="Personal">Personal</option>
+            <option value="Financial">Financial</option>
+            <option value="Career">Career</option>
+            <option value="Other">Other</option>
+        </select>
+        <span asp-validation-for="Specialization" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label required"></label>
+        <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="PhoneNumber" class="form-label required"></label>
+        <input asp-for="PhoneNumber" class="form-control" placeholder="0781234567 or +250781234567" />
+        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Qualification" class="form-label"></label>
+        <input asp-for="Qualification" class="form-control" placeholder="e.g. MSc Psychology" />
+        <span asp-validation-for="Qualification" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="OfficeLocation" class="form-label"></label>
+        <input asp-for="OfficeLocation" class="form-control" placeholder="e.g. Block A, Room 12" />
+        <span asp-validation-for="OfficeLocation" class="text-danger small"></span>
+    </div>
+</div>

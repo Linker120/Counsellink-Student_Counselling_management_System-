@@ -1,0 +1,116 @@
+@model List<Appointment>
+@{
+    ViewData["Title"] = "Appointments";
+    string search = ViewData["Search"] as string;
+    string status = ViewData["Status"] as string;
+    bool isAdmin = User.IsInRole("Administrator");
+}
+
+<div class="page-header">
+    <h1>@(User.IsInRole("Student") ? "My Appointments" : "Appointments")</h1>
+    <div class="d-print-none">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">&larr; Back to dashboard</a>
+        <a class="btn btn-primary" asp-action="Create">+ Book appointment</a>
+    </div>
+</div>
+
+
+<form asp-action="Index" method="get" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label small mb-1">From date</label>
+            <input type="date" name="dateFrom" value="@ViewData["DateFrom"]" class="form-control" />
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label small mb-1">To date</label>
+            <input type="date" name="dateTo" value="@ViewData["DateTo"]" class="form-control" />
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label small mb-1">Status</label>
+            <select name="status" class="form-select" asp-items="ViewBag.Statuses">
+                <option value="">All statuses</option>
+            </select>
+        </div>
+        @if (isAdmin || User.IsInRole("Student"))
+        {
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label small mb-1">Counsellor</label>
+                <select name="counsellorId" class="form-select" asp-items="ViewBag.Counsellors">
+                    <option value="">All counsellors</option>
+                </select>
+            </div>
+        }
+        @if (isAdmin || User.IsInRole("Counsellor"))
+        {
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label small mb-1">Student</label>
+                <select name="studentId" class="form-select" asp-items="ViewBag.Students">
+                    <option value="">All students</option>
+                </select>
+            </div>
+        }
+        <div class="col-sm-8 col-md-5">
+            <input type="search" name="search" value="@search" class="form-control"
+                   placeholder="Search by student, registration no., counsellor or reason" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a asp-action="Index" class="btn btn-link">Clear</a>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-dark text-white d-flex justify-content-between">
+        <h5 class="mb-0">Appointment list</h5>
+        <span>@Model.Count record(s)</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Student</th>
+                        <th>Counsellor</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr><td colspan="8" class="text-center text-muted py-4">No appointments found.</td></tr>
+                    }
+                    @foreach (var a in Model)
+                    {
+                        <tr>
+                            <td data-sort-type="number">@a.AppointmentId</td>
+                            <td class="text-nowrap" data-sort="@a.AppointmentDate?.ToString("yyyy-MM-dd")">@a.AppointmentDate?.ToString("ddd dd MMM yyyy")</td>
+                            <td data-sort="@a.AppointmentTime?.ToString(@"hh\:mm")">@a.AppointmentTime?.ToString(@"hh\:mm")</td>
+                            <td>@a.StudentName <div class="small text-muted">@a.StudentRegistrationNumber</div></td>
+                            <td>@a.CounsellorName</td>
+                            <td class="text-truncate" style="max-width: 220px" title="@a.Reason">@a.Reason</td>
+                            <td><partial name="_StatusBadge" model="a.Status" /></td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@a.AppointmentId">View</a>
+                                @if (!User.IsInRole("Student"))
+                                {
+                                    <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@a.AppointmentId">Edit</a>
+                                }
+                                @if (isAdmin)
+                                {
+                                    <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@a.AppointmentId">Delete</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

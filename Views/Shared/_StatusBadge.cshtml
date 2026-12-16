@@ -1,0 +1,13 @@
+@model string
+@{
+    string css = Model switch
+    {
+        "Pending" => "text-bg-warning",
+        "Confirmed" => "text-bg-primary",
+        "Completed" => "text-bg-success",
+        "Cancelled" => "text-bg-secondary",
+        "No-show" => "text-bg-danger",
+        _ => "text-bg-light"
+    };
+}
+<span class="badge @css">@Model</span>

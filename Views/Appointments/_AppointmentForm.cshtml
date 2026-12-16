@@ -1,0 +1,71 @@
+@model Appointment
+@{
+    bool isEdit = ViewData["IsEdit"] as bool? ?? false;
+}
+
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="row">
+    
+    @if (User.IsInRole("Student"))
+    {
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Student</label>
+            <input class="form-control" value="Me (@User.Identity.Name)" disabled />
+        </div>
+    }
+    else
+    {
+        <div class="col-md-6 mb-3">
+            <label asp-for="StudentId" class="form-label required"></label>
+            <select asp-for="StudentId" class="form-select" asp-items="ViewBag.Students">
+                <option value="">-- Select student --</option>
+            </select>
+            <span asp-validation-for="StudentId" class="text-danger small"></span>
+        </div>
+    }
+    
+    <div class="col-md-6 mb-3">
+        <label asp-for="CounsellorId" class="form-label required"></label>
+        <select asp-for="CounsellorId" class="form-select" asp-items="ViewBag.Counsellors"
+                disabled="@(isEdit && User.IsInRole("Counsellor"))">
+            <option value="">-- Select counsellor --</option>
+        </select>
+        <span asp-validation-for="CounsellorId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="AppointmentDate" class="form-label required"></label>
+        <input asp-for="AppointmentDate" class="form-control" />
+        <span asp-validation-for="AppointmentDate" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="AppointmentTime" class="form-label required"></label>
+        <input asp-for="AppointmentTime" type="time" asp-format="{0:hh\:mm}" step="1800" class="form-control" />
+        <div class="form-text">One-hour session. Available days and times are shown next to each counsellor.</div>
+        <span asp-validation-for="AppointmentTime" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12 mb-3">
+        <label asp-for="Reason" class="form-label required"></label>
+        <textarea asp-for="Reason" rows="3" class="form-control" placeholder="Why does the student need counselling?"></textarea>
+        <span asp-validation-for="Reason" class="text-danger small"></span>
+    </div>
+
+    @if (isEdit)
+    {
+        <div class="col-md-6 mb-3">
+            <label asp-for="Status" class="form-label required"></label>
+            <select asp-for="Status" class="form-select" asp-items="ViewBag.Statuses"></select>
+            <span asp-validation-for="Status" class="text-danger small"></span>
+        </div>
+    }
+    else
+    {
+        <div class="col-12">
+            <p class="small text-muted">A new appointment starts with the status <strong>Pending</strong> until the counsellor confirms it.</p>
+        </div>
+    }
+</div>
+<p class="small text-muted mb-0"><span class="text-danger">*</span> Required field</p>

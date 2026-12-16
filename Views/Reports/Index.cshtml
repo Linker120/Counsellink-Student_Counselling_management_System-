@@ -1,0 +1,108 @@
+@{
+    ViewData["Title"] = "Reports";
+    var byStatus = (List<ReportRow>)ViewBag.ByStatus;
+    var byCounsellor = (List<ReportRow>)ViewBag.ByCounsellor;
+    var byIssueType = (List<ReportRow>)ViewBag.ByIssueType;
+    var byMonth = (List<ReportRow>)ViewBag.ByMonth;
+}
+
+<div class="page-header">
+    <h1>Reports</h1>
+    <div class="d-print-none">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">&larr; Back to dashboard</a>
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()">Print report</button>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="card card-body shadow-sm mb-4 d-print-none">
+    <div class="row g-2 align-items-end">
+        <div class="col-sm-4 col-md-3">
+            <label class="form-label small mb-1">From date</label>
+            <input type="date" name="dateFrom" value="@ViewData["DateFrom"]" class="form-control" />
+        </div>
+        <div class="col-sm-4 col-md-3">
+            <label class="form-label small mb-1">To date</label>
+            <input type="date" name="dateTo" value="@ViewData["DateTo"]" class="form-control" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Show report</button>
+        </div>
+    </div>
+</form>
+
+<p class="fw-semibold">Period: @ViewData["DateFrom"] to @ViewData["DateTo"]</p>
+
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><h5 class="mb-0">Appointments by status</h5></div>
+            <div class="card-body"><canvas id="reportStatusChart" height="220"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><h5 class="mb-0">Appointments per month</h5></div>
+            <div class="card-body"><canvas id="reportMonthChart" height="220"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><h5 class="mb-0">Completed sessions per counsellor</h5></div>
+            <div class="card-body"><canvas id="reportCounsellorChart" height="220"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><h5 class="mb-0">Session notes by issue type</h5></div>
+            <div class="card-body"><canvas id="reportIssueTypeChart" height="220"></canvas></div>
+        </div>
+    </div>
+</div>
+<p class="small text-muted mt-3">Reports only show numbers. The content of session notes is confidential and never appears here.</p>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.js"></script>
+    <script>
+        const statusLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byStatus.Select(r => r.Label).ToList()));
+        const statusCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byStatus.Select(r => r.Count).ToList()));
+        const monthLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byMonth.Select(r => r.Label).ToList()));
+        const monthCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byMonth.Select(r => r.Count).ToList()));
+        const counsellorLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byCounsellor.Select(r => r.Label).ToList()));
+        const counsellorCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byCounsellor.Select(r => r.Count).ToList()));
+        const issueTypeLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byIssueType.Select(r => r.Label).ToList()));
+        const issueTypeCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byIssueType.Select(r => r.Count).ToList()));
+        const statusColors = { Pending: '#ffc107', Confirmed: '#0d6efd', Completed: '#198754', Cancelled: '#6c757d', 'No-show': '#dc3545' };
+
+        new Chart(document.getElementById('reportStatusChart'), {
+            type: 'doughnut',
+            data: { labels: statusLabels, datasets: [{ data: statusCounts,
+                backgroundColor: statusLabels.map(label => statusColors[label]) }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        new Chart(document.getElementById('reportMonthChart'), {
+            type: 'bar',
+            data: { labels: monthLabels, datasets: [{ label: 'Appointments', data: monthCounts,
+                backgroundColor: '#0d6efd', borderRadius: 5 }] },
+            options: { responsive: true, maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+
+        new Chart(document.getElementById('reportCounsellorChart'), {
+            type: 'bar',
+            data: { labels: counsellorLabels, datasets: [{ label: 'Completed sessions', data: counsellorCounts,
+                backgroundColor: '#198754', borderRadius: 5 }] },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+
+        new Chart(document.getElementById('reportIssueTypeChart'), {
+            type: 'bar',
+            data: { labels: issueTypeLabels, datasets: [{ label: 'Session notes', data: issueTypeCounts,
+                backgroundColor: '#0d6efd', borderRadius: 5 }] },
+            options: { responsive: true, maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    </script>
+}

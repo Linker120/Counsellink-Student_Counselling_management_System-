@@ -1,0 +1,62 @@
+@model List<SessionNote>
+@{
+    ViewData["Title"] = "My session notes";
+    var waiting = (List<Appointment>)ViewBag.Waiting;
+}
+
+<div class="page-header">
+    <h1>My session notes</h1>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary d-print-none">&larr; Back to dashboard</a>
+</div>
+<p class="text-muted">Session notes are confidential. Only you can see the notes you write.</p>
+
+@if (waiting.Count > 0)
+{
+    <div class="card shadow-sm mb-4 border-warning">
+        <div class="card-header bg-warning-subtle"><h5 class="mb-0">Completed appointments waiting for a note (@waiting.Count)</h5></div>
+        <div class="card-body p-0">
+            <table class="table align-middle mb-0">
+                <tbody>
+                    @foreach (var a in waiting)
+                    {
+                        <tr>
+                            <td>#@a.AppointmentId</td>
+                            <td>@a.AppointmentDate?.ToString("dd MMM yyyy") @a.AppointmentTime?.ToString(@"hh\:mm")</td>
+                            <td>@a.StudentName</td>
+                            <td class="text-end"><a class="btn btn-sm btn-success" asp-action="Create" asp-route-appointmentId="@a.AppointmentId">Write note</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-striped table-hover align-middle mb-0">
+            <thead class="table-primary">
+                <tr><th>Date</th><th>Student</th><th>Issue type</th><th>Last updated</th><th></th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">You have not written any session notes yet.</td></tr>
+                }
+                @foreach (var n in Model)
+                {
+                    <tr>
+                        <td data-sort="@n.AppointmentDate?.ToString("yyyy-MM-dd")">@n.AppointmentDate?.ToString("dd MMM yyyy")</td>
+                        <td>@n.StudentName</td>
+                        <td>@n.IssueType</td>
+                        <td data-sort="@n.UpdatedAt?.ToString("yyyy-MM-ddTHH:mm")">@n.UpdatedAt?.ToString("dd MMM yyyy HH:mm")</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@n.SessionId">View</a>
+                            <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@n.SessionId">Edit</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

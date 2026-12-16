@@ -1,0 +1,157 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    bool isAdmin = User.IsInRole("Administrator");
+    bool isCounsellor = User.IsInRole("Counsellor");
+}
+
+<section class="hero mb-4">
+    <h1 class="h2 mb-2">CounselLink &ndash; Student Counselling Management System</h1>
+    <p class="lead mb-3">
+        A web application that helps the school counselling office keep student records and
+        book counselling appointments with counsellors, replacing paper registers and spreadsheets.
+    </p>
+    <p class="mb-3">Welcome, <strong>@User.Identity.Name</strong>.
+        @if (!User.IsInRole("Administrator")) { <span>The numbers below are for your own appointments.</span> }
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+        @if (isAdmin)
+        {
+            <a class="btn btn-primary" asp-controller="Students" asp-action="Create">+ Register a student</a>
+        }
+        @if (isCounsellor)
+        {
+            <a class="btn btn-primary" asp-controller="Appointments" asp-action="Index">My appointments</a>
+            <a class="btn btn-outline-primary" asp-controller="SessionNotes" asp-action="Index">My session notes</a>
+        }
+        else
+        {
+            <a class="btn btn-outline-primary" asp-controller="Appointments" asp-action="Create">+ Book an appointment</a>
+        }
+    </div>
+</section>
+
+@if (isCounsellor && Model.ReminderAppointments.Count > 0)
+{
+    <div class="alert alert-warning d-print-none" role="alert">
+        <strong>Appointments today or tomorrow:</strong>
+        <ul class="mb-0 mt-2">
+            @foreach (var appointment in Model.ReminderAppointments)
+            {
+                <li>
+                    @appointment.AppointmentDate?.ToString("ddd dd MMM yyyy")
+                    at @appointment.AppointmentTime?.ToString(@"hh\:mm")
+                    - @appointment.StudentName (@appointment.Status)
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    
+    @if (isAdmin)
+    {
+        <div class="col-6 col-lg-3">
+            <a class="text-decoration-none text-reset" asp-controller="Students" asp-action="Index">
+                <div class="card stat-card h-100"><div class="card-body">
+                    <div class="stat-value text-primary">@Model.TotalStudents</div>
+                    <div class="stat-label">Students (@Model.ActiveStudents active)</div>
+                </div></div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a class="text-decoration-none text-reset" asp-controller="Counsellors" asp-action="Index">
+                <div class="card stat-card h-100"><div class="card-body">
+                    <div class="stat-value text-success">@Model.ActiveCounsellors</div>
+                    <div class="stat-label">Active counsellors</div>
+                </div></div>
+            </a>
+        </div>
+    }
+    <div class="col-6 col-lg-3">
+        <a class="text-decoration-none text-reset" asp-controller="Appointments" asp-action="Index">
+            <div class="card stat-card h-100"><div class="card-body">
+                <div class="stat-value text-dark">@Model.TotalAppointments</div>
+                <div class="stat-label">Appointments (@Model.TodayAppointments today)</div>
+            </div></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="text-decoration-none text-reset" asp-controller="Appointments" asp-action="Index" asp-route-status="Pending">
+            <div class="card stat-card h-100"><div class="card-body">
+                <div class="stat-value text-warning">@Model.PendingAppointments</div>
+                <div class="stat-label">Pending - waiting for confirmation</div>
+            </div></div>
+        </a>
+    </div>
+    
+    @if (isCounsellor)
+    {
+        <div class="col-6 col-lg-3">
+            <a class="text-decoration-none text-reset" asp-controller="Appointments" asp-action="Index" asp-route-status="Confirmed">
+                <div class="card stat-card h-100"><div class="card-body">
+                    <div class="stat-value text-primary">@Model.ConfirmedAppointments</div>
+                    <div class="stat-label">Confirmed - ready to meet</div>
+                </div></div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a class="text-decoration-none text-reset" asp-controller="SessionNotes" asp-action="Index">
+                <div class="card stat-card h-100"><div class="card-body">
+                    <div class="stat-value text-danger">@Model.NotesToWrite</div>
+                    <div class="stat-label">Session notes written</div>
+                </div></div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">@(isAdmin ? "Upcoming appointments" : "My upcoming appointments")</h5>
+        <a asp-controller="Appointments" asp-action="Index" class="small">View all</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Date</th><th>Time</th><th>Student</th><th>Counsellor</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    @if (Model.UpcomingAppointments.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-center text-muted py-4">No upcoming appointments.</td></tr>
+                    }
+                    @foreach (var a in Model.UpcomingAppointments)
+                    {
+                        <tr>
+                            <td>@a.AppointmentDate?.ToString("ddd dd MMM yyyy")</td>
+                            <td>@a.AppointmentTime?.ToString(@"hh\:mm")</td>
+                            <td>@a.StudentName</td>
+                            <td>@a.CounsellorName</td>
+                            <td>
+                                <partial name="_StatusBadge" model="a.Status" />
+                                @if (isAdmin || isCounsellor)
+                                {
+                                    <form asp-controller="Appointments" asp-action="ChangeStatus" asp-route-id="@a.AppointmentId" method="post" class="dropdown d-inline-block d-print-none">
+                                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                        <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Change status</button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            @foreach (var newStatus in new[] { "Pending", "Confirmed", "Completed" })
+                                            {
+                                                <li><button type="submit" name="status" value="@newStatus" class="dropdown-item" disabled="@(a.Status == newStatus)">@newStatus</button></li>
+                                            }
+                                            <li><a asp-controller="Appointments" asp-action="Cancel" asp-route-id="@a.AppointmentId" class="dropdown-item">Cancelled</a></li>
+                                        </ul>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

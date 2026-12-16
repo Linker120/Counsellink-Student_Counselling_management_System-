@@ -1,0 +1,36 @@
+@model FollowUp
+@{
+	ViewData["Title"] = "Plan follow-up";
+}
+
+<div class="page-header">
+	<h1>Plan follow-up</h1>
+	<a asp-controller="SessionNotes" asp-action="Details" asp-route-id="@Model.SessionId" class="btn btn-outline-secondary">&larr; Back to session note</a>
+</div>
+
+<div class="card shadow-sm" style="max-width: 820px">
+	<div class="card-body">
+		<form asp-action="Create" asp-route-sessionId="@Model.SessionId" method="post">
+			<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+			<dl class="row details">
+				<dt class="col-sm-3">Student</dt><dd class="col-sm-9">@Model.StudentName</dd>
+			</dl>
+			<div class="mb-3">
+				<label asp-for="DueDate" class="form-label required"></label>
+				<input asp-for="DueDate" type="date" asp-format="{0:yyyy-MM-dd}" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+				<span asp-validation-for="DueDate" class="text-danger small"></span>
+			</div>
+			<div class="mb-3">
+				<label asp-for="Description" class="form-label required"></label>
+				<textarea asp-for="Description" rows="5" class="form-control" placeholder="Describe the follow-up action"></textarea>
+				<span asp-validation-for="Description" class="text-danger small"></span>
+			</div>
+			<button type="submit" class="btn btn-primary">Save follow-up</button>
+			<a asp-controller="SessionNotes" asp-action="Details" asp-route-id="@Model.SessionId" class="btn btn-link">Cancel</a>
+		</form>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

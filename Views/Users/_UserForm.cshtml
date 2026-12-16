@@ -1,0 +1,29 @@
+@model AppUser
+
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Username" class="form-label required"></label>
+    <input asp-for="Username" class="form-control" />
+    <span asp-validation-for="Username" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Role" class="form-label required"></label>
+    <select asp-for="Role" class="form-select">
+        <option value="">-- Select role --</option>
+        <option value="Administrator">Administrator</option>
+        <option value="Counsellor">Counsellor</option>
+        <option value="Student">Student</option>
+    </select>
+    <span asp-validation-for="Role" class="text-danger small"></span>
+</div>
+<p class="small text-muted">Counsellor accounts and credentials must be created by the Administrator. Students can register their own accounts publicly.</p>
+@if (Model.UserId == 0)
+{
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label required">Initial Password</label>
+        <input asp-for="Password" class="form-control" />
+        <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
+}

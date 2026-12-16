@@ -1,0 +1,40 @@
+@model List<CounsellorAvailability>
+@{
+	ViewData["Title"] = "My Availability";
+}
+
+<div class="page-header">
+	<h1>My Availability</h1>
+	<div class="d-print-none">
+		<a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">&larr; Back to dashboard</a>
+		<a asp-action="Create" class="btn btn-primary">+ Add availability</a>
+	</div>
+</div>
+<p class="text-muted">Set your available times from Monday to Friday, between 08:00 and 17:00. If you have no saved times, bookings use the default Monday to Friday, 08:00 to 17:00 schedule.</p>
+
+<div class="card shadow-sm">
+	<div class="card-body p-0">
+		<div class="table-responsive">
+			<table class="table table-striped table-hover align-middle mb-0">
+				<thead class="table-primary">
+					<tr><th>Day</th><th>Start time</th><th>End time</th><th></th></tr>
+				</thead>
+				<tbody>
+					@if (Model.Count == 0)
+					{
+						<tr><td colspan="4" class="text-center text-muted py-4">No availability rows saved. The default Monday to Friday, 08:00 to 17:00 schedule is in use.</td></tr>
+					}
+					@foreach (var availability in Model)
+					{
+						<tr>
+							<td>@availability.DayOfWeek</td>
+							<td data-sort="@availability.StartTime?.ToString(@"hh\:mm")">@availability.StartTime?.ToString(@"hh\:mm")</td>
+							<td data-sort="@availability.EndTime?.ToString(@"hh\:mm")">@availability.EndTime?.ToString(@"hh\:mm")</td>
+							<td class="text-end"><a asp-action="Delete" asp-route-id="@availability.AvailabilityId" class="btn btn-sm btn-outline-danger">Delete</a></td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>

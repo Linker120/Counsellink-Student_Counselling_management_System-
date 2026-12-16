@@ -1,0 +1,61 @@
+@model List<FollowUp>
+@{
+	ViewData["Title"] = "Follow-ups";
+}
+
+<div class="page-header">
+    <h1>Follow-ups</h1>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary d-print-none">&larr; Back to dashboard</a>
+</div>
+
+<div class="card shadow-sm">
+	<div class="card-body p-0">
+		<div class="table-responsive">
+			<table class="table table-striped table-hover align-middle mb-0">
+				<thead class="table-primary">
+					<tr><th>Due date</th><th>Student</th><th>Description</th><th>Status</th><th></th></tr>
+				</thead>
+				<tbody>
+					@if (Model.Count == 0)
+					{
+						<tr><td colspan="5" class="text-center text-muted py-4">No follow-ups found.</td></tr>
+					}
+					@foreach (var followUp in Model)
+					{
+						<tr>
+							<td data-sort="@followUp.DueDate?.ToString("yyyy-MM-dd")">@followUp.DueDate?.ToString("dd MMM yyyy")</td>
+							<td>@followUp.StudentName</td>
+							<td style="white-space: pre-line">@followUp.Description</td>
+							<td>
+								@if (followUp.Label == "Overdue")
+								{
+									<span class="badge text-bg-danger">Overdue</span>
+								}
+								else if (followUp.Label == "Due today")
+								{
+									<span class="badge text-bg-warning">Due today</span>
+								}
+								else if (followUp.Label == "Completed")
+								{
+									<span class="badge text-bg-success">Completed</span>
+								}
+								else
+								{
+									<span class="badge text-bg-primary">Upcoming</span>
+								}
+							</td>
+							<td class="text-end text-nowrap">
+								@if (!followUp.IsCompleted)
+								{
+									<form asp-action="Complete" asp-route-id="@followUp.FollowUpId" method="post" class="d-inline">
+										<button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Mark this follow-up as completed?');">Mark as completed</button>
+									</form>
+								}
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>

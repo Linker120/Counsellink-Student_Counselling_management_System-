@@ -1,0 +1,77 @@
+@model List<Counsellor>
+@{
+    ViewData["Title"] = "Counsellors";
+}
+
+<div class="page-header">
+    <h1>Counsellors</h1>
+    <div class="d-print-none">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">&larr; Back to dashboard</a>
+    @if (User.IsInRole("Administrator"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Add Counsellor</a>
+    }
+    </div>
+</div>
+<p class="text-muted">
+    Availability is shown for each counsellor. Counsellors with no saved times use the default Monday to Friday, 08:00 to 17:00 schedule. An inactive counsellor cannot receive new appointments.
+</p>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Employee No.</th>
+                        <th>Name</th>
+                        <th>Specialization</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Office</th>
+                        <th class="text-center">Appointments</th>
+                        <th>Availability</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr><td colspan="10" class="text-center text-muted py-4">No counsellors found.</td></tr>
+                    }
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@c.EmployeeNumber</td>
+                            <td>@c.FullName</td>
+                            <td>@c.Specialization</td>
+                            <td>@c.Email</td>
+                            <td>@c.PhoneNumber</td>
+                            <td>@(c.OfficeLocation == "" ? "-" : c.OfficeLocation)</td>
+                            <td class="text-center" data-sort-type="number">@c.AppointmentCount</td>
+                            <td>@c.WorkingHours</td>
+                            <td>
+                                @if (c.IsActive) { <span class="badge text-bg-success">Active</span> }
+                                else { <span class="badge text-bg-secondary">Inactive</span> }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@c.CounsellorId">View</a>
+                                @if (User.IsInRole("Administrator"))
+                                {
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@c.CounsellorId">Edit</a>
+                                    <form asp-action="ToggleActive" asp-route-id="@c.CounsellorId" method="post" class="d-inline"
+                                          onsubmit="return confirm('Change the status of this counsellor?');">
+                                        <button type="submit" class="btn btn-sm @(c.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                            @(c.IsActive ? "Deactivate" : "Reactivate")
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

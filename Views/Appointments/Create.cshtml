@@ -1,0 +1,27 @@
+@model Appointment
+@{
+    ViewData["Title"] = "Book appointment";
+    ViewData["IsEdit"] = false;
+}
+
+<div class="page-header">
+    <h1>Book a counselling appointment</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">&larr; Back to list</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white"><h5 class="mb-0">Appointment details</h5></div>
+    <div class="card-body">
+        <form asp-action="Create" method="post" novalidate>
+            <partial name="_AppointmentForm" model="Model" />
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary">Book Appointment</button>
+                <a asp-action="Index" class="btn btn-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

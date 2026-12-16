@@ -1,0 +1,34 @@
+@model SessionNote
+
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<input type="hidden" asp-for="AppointmentId" />
+
+<p class="text-muted">
+    Student: <strong>@Model.StudentName</strong> &middot;
+    Appointment #@Model.AppointmentId on @Model.AppointmentDate?.ToString("dd MMM yyyy")
+</p>
+
+<div class="mb-3" style="max-width: 300px">
+    <label asp-for="IssueType" class="form-label required"></label>
+    <select asp-for="IssueType" class="form-select">
+        <option value="">-- Select issue type --</option>
+        <option value="Academic">Academic</option>
+        <option value="Personal">Personal</option>
+        <option value="Financial">Financial</option>
+        <option value="Career">Career</option>
+        <option value="Other">Other</option>
+    </select>
+    <span asp-validation-for="IssueType" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="NoteContent" class="form-label required"></label>
+    <textarea asp-for="NoteContent" rows="6" class="form-control" placeholder="What was discussed in the session?"></textarea>
+    <span asp-validation-for="NoteContent" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Recommendation" class="form-label"></label>
+    <textarea asp-for="Recommendation" rows="3" class="form-control" placeholder="Optional: follow-up or advice"></textarea>
+    <span asp-validation-for="Recommendation" class="text-danger small"></span>
+</div>
+<p class="small text-muted"><span class="text-danger">*</span> Required field. Notes are confidential: only you can read them.</p>

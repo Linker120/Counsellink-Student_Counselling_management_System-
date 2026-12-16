@@ -1,0 +1,39 @@
+@model CounsellorAvailability
+@{
+	ViewData["Title"] = "Add availability";
+}
+
+<div class="page-header">
+	<h1>Add availability</h1>
+	<a asp-action="Index" class="btn btn-outline-secondary">&larr; Back to My Availability</a>
+</div>
+
+<div class="card shadow-sm" style="max-width: 720px">
+	<div class="card-body">
+		<form asp-action="Create" method="post">
+			<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+			<div class="mb-3">
+				<label asp-for="DayOfWeek" class="form-label required"></label>
+				<select asp-for="DayOfWeek" class="form-select" asp-items="ViewBag.Weekdays"><option value="">-- Select weekday --</option></select>
+				<span asp-validation-for="DayOfWeek" class="text-danger small"></span>
+			</div>
+			<div class="mb-3">
+				<label asp-for="StartTime" class="form-label required"></label>
+				<input asp-for="StartTime" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+				<span asp-validation-for="StartTime" class="text-danger small"></span>
+			</div>
+			<div class="mb-3">
+				<label asp-for="EndTime" class="form-label required"></label>
+				<input asp-for="EndTime" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+				<span asp-validation-for="EndTime" class="text-danger small"></span>
+			</div>
+			<p class="small text-muted">Availability must be between 08:00 and 17:00 and last at least one hour. Times on the same day cannot overlap.</p>
+			<button type="submit" class="btn btn-primary">Save availability</button>
+			<a asp-action="Index" class="btn btn-link">Cancel</a>
+		</form>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

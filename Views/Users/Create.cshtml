@@ -1,0 +1,22 @@
+@model AppUser
+@{
+    ViewData["Title"] = "Create user";
+}
+
+<div class="page-header">
+    <h1>Create a user account</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">&larr; Back to list</a>
+</div>
+
+<div class="card shadow-sm" style="max-width: 560px">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <partial name="_UserForm" model="Model" />
+            <button type="submit" class="btn btn-primary">Create User</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

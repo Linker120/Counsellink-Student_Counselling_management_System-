@@ -1,0 +1,93 @@
+@model Student
+
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="RegistrationNumber" class="form-label required"></label>
+        <input asp-for="RegistrationNumber" class="form-control" placeholder="e.g. 26769" />
+        <span asp-validation-for="RegistrationNumber" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Gender" class="form-label required"></label>
+        <select asp-for="Gender" class="form-select">
+            <option value="">-- Select gender --</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+        </select>
+        <span asp-validation-for="Gender" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="FirstName" class="form-label required"></label>
+        <input asp-for="FirstName" class="form-control" placeholder="First name" />
+        <span asp-validation-for="FirstName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="LastName" class="form-label required"></label>
+        <input asp-for="LastName" class="form-control" placeholder="Last name" />
+        <span asp-validation-for="LastName" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label required"></label>
+        <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="PhoneNumber" class="form-label required"></label>
+        <input asp-for="PhoneNumber" class="form-control" placeholder="0781234567 or +250781234567" />
+        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Faculty" class="form-label required"></label>
+        @{
+            var faculties = new List<string> { "Information Technology", "Business Administration", "Education", "Law", "Nursing", "Theology" };
+
+            if (!string.IsNullOrEmpty(Model.Faculty) && !faculties.Contains(Model.Faculty))
+            {
+                faculties.Add(Model.Faculty);
+            }
+        }
+        <select asp-for="Faculty" class="form-select" asp-items="@(new SelectList(faculties))">
+            <option value="">-- Select faculty --</option>
+        </select>
+        <span asp-validation-for="Faculty" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="AcademicYear" class="form-label required"></label>
+        
+        <select asp-for="AcademicYear" class="form-select">
+            <option value="">-- Select academic year --</option>
+            @for (int year = DateTime.Today.Year + 1; year >= DateTime.Today.Year - 6; year--)
+            {
+                <option value="@year">@year-@(year + 1)</option>
+            }
+        </select>
+        <span asp-validation-for="AcademicYear" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="DateOfBirth" class="form-label"></label>
+        <input asp-for="DateOfBirth" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="UserId" class="form-label"></label>
+        <select asp-for="UserId" asp-items="ViewBag.Accounts" class="form-select">
+            <option value="">-- No login account --</option>
+        </select>
+        <div class="form-text">Optional. Link a Student account so the student can log in and book.</div>
+    </div>
+
+    <div class="col-12 mb-3">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Active student (can book appointments)</label>
+        </div>
+    </div>
+</div>
+<p class="small text-muted mb-0"><span class="text-danger">*</span> Required field</p>

@@ -1,0 +1,116 @@
+@model StudentRegistrationViewModel
+@{
+	ViewData["Title"] = "Create student account";
+}
+
+<div class="row justify-content-center">
+	<div class="col-lg-8">
+		<div class="page-header">
+			<h1>Create a student account</h1>
+			<a asp-action="Login" class="btn btn-outline-secondary">&larr; Back to login</a>
+		</div>
+
+		<div class="card shadow-sm">
+			<div class="card-header bg-primary text-white"><h5 class="mb-0">Login and student details</h5></div>
+			<div class="card-body">
+				<form asp-action="Register" method="post" novalidate>
+					<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+					<h6 class="border-bottom pb-2 mb-3">Login account</h6>
+					<div class="row">
+						<div class="col-md-4 mb-3">
+							<label asp-for="Username" class="form-label required"></label>
+							<input asp-for="Username" class="form-control" autocomplete="username" />
+							<span asp-validation-for="Username" class="text-danger small"></span>
+						</div>
+						<div class="col-md-4 mb-3">
+							<label asp-for="Password" class="form-label required"></label>
+							<input asp-for="Password" class="form-control" autocomplete="new-password" />
+							<span asp-validation-for="Password" class="text-danger small"></span>
+						</div>
+						<div class="col-md-4 mb-3">
+							<label asp-for="ConfirmPassword" class="form-label required"></label>
+							<input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+							<span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+						</div>
+					</div>
+
+					<h6 class="border-bottom pb-2 mb-3">Student information</h6>
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label asp-for="RegistrationNumber" class="form-label required"></label>
+							<input asp-for="RegistrationNumber" class="form-control" />
+							<span asp-validation-for="RegistrationNumber" class="text-danger small"></span>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label asp-for="Gender" class="form-label required"></label>
+							<select asp-for="Gender" class="form-select">
+								<option value="">-- Select gender --</option>
+								<option value="Male">Male</option>
+								<option value="Female">Female</option>
+								<option value="Other">Other</option>
+							</select>
+							<span asp-validation-for="Gender" class="text-danger small"></span>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label asp-for="FirstName" class="form-label required"></label>
+							<input asp-for="FirstName" class="form-control" />
+							<span asp-validation-for="FirstName" class="text-danger small"></span>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label asp-for="LastName" class="form-label required"></label>
+							<input asp-for="LastName" class="form-control" />
+							<span asp-validation-for="LastName" class="text-danger small"></span>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label asp-for="Email" class="form-label required"></label>
+							<input asp-for="Email" class="form-control" />
+							<span asp-validation-for="Email" class="text-danger small"></span>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label asp-for="PhoneNumber" class="form-label required"></label>
+							<input asp-for="PhoneNumber" class="form-control" placeholder="0781234567 or +250781234567" />
+							<span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label asp-for="Faculty" class="form-label required"></label>
+							<select asp-for="Faculty" class="form-select">
+								<option value="">-- Select faculty --</option>
+								<option>Information Technology</option>
+								<option>Business Administration</option>
+								<option>Education</option>
+								<option>Law</option>
+								<option>Nursing</option>
+								<option>Theology</option>
+							</select>
+							<span asp-validation-for="Faculty" class="text-danger small"></span>
+						</div>
+						<div class="col-md-3 mb-3">
+							<label asp-for="AcademicYear" class="form-label required"></label>
+							<select asp-for="AcademicYear" class="form-select">
+								<option value="">-- Select --</option>
+								@for (int year = DateTime.Today.Year + 1; year >= DateTime.Today.Year - 6; year--)
+								{
+									<option value="@year">@year-@(year + 1)</option>
+								}
+							</select>
+							<span asp-validation-for="AcademicYear" class="text-danger small"></span>
+						</div>
+						<div class="col-md-3 mb-3">
+							<label asp-for="DateOfBirth" class="form-label"></label>
+							<input asp-for="DateOfBirth" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+							<span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+						</div>
+					</div>
+
+					<button type="submit" class="btn btn-primary">Create Account</button>
+					<a asp-action="Login" class="btn btn-link">Already have an account?</a>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

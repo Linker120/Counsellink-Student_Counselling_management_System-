@@ -1,0 +1,39 @@
+@model Appointment
+@{
+	ViewData["Title"] = "Cancel appointment";
+}
+
+<div class="page-header">
+	<h1>Cancel appointment #@Model.AppointmentId</h1>
+</div>
+
+<div class="card shadow-sm border-warning">
+	<div class="card-header text-bg-warning">
+		<h5 class="mb-0">Are you sure you want to cancel this appointment?</h5>
+	</div>
+	<div class="card-body">
+		<dl class="row details">
+			<dt class="col-sm-3">Date / Time</dt>
+			<dd class="col-sm-9">@Model.AppointmentDate?.ToString("ddd dd MMM yyyy") at @Model.AppointmentTime?.ToString(@"hh\:mm")</dd>
+			<dt class="col-sm-3">Student</dt>
+			<dd class="col-sm-9">@Model.StudentName (@Model.StudentRegistrationNumber)</dd>
+			<dt class="col-sm-3">Counsellor</dt>
+			<dd class="col-sm-9">@Model.CounsellorName</dd>
+		</dl>
+
+		<form asp-action="Cancel" asp-route-id="@Model.AppointmentId" method="post">
+			<div asp-validation-summary="All" class="alert alert-danger"></div>
+			<div class="mb-3">
+				<label asp-for="CancellationReason" class="form-label required"></label>
+				<textarea asp-for="CancellationReason" rows="3" class="form-control" minlength="3" maxlength="255" required></textarea>
+				<span asp-validation-for="CancellationReason" class="text-danger small"></span>
+			</div>
+			<button type="submit" class="btn btn-danger">Yes, cancel appointment</button>
+			<a asp-action="Details" asp-route-id="@Model.AppointmentId" class="btn btn-outline-secondary">Keep appointment</a>
+		</form>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

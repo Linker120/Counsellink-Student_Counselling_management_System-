@@ -1,0 +1,28 @@
+@model SessionNote
+@{
+    ViewData["Title"] = "Session note";
+}
+
+<div class="page-header">
+    <h1>Session note &ndash; @Model.StudentName</h1>
+    <div class="d-print-none">
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()">Print</button>
+        <a asp-controller="FollowUps" asp-action="Create" asp-route-sessionId="@Model.SessionId" class="btn btn-success">Plan follow-up</a>
+        <a asp-action="Edit" asp-route-id="@Model.SessionId" class="btn btn-warning">Edit</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">&larr; Back to my notes</a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <dl class="row details mb-0">
+            <dt class="col-sm-3">Appointment</dt>
+            <dd class="col-sm-9"><a asp-controller="Appointments" asp-action="Details" asp-route-id="@Model.AppointmentId">#@Model.AppointmentId</a>
+                on @Model.AppointmentDate?.ToString("dd MMM yyyy")</dd>
+            <dt class="col-sm-3">Issue type</dt><dd class="col-sm-9">@Model.IssueType</dd>
+            <dt class="col-sm-3">Notes</dt><dd class="col-sm-9" style="white-space: pre-line">@Model.NoteContent</dd>
+            <dt class="col-sm-3">Recommendation</dt><dd class="col-sm-9" style="white-space: pre-line">@(Model.Recommendation == "" ? "-" : Model.Recommendation)</dd>
+            <dt class="col-sm-3">Last updated</dt><dd class="col-sm-9">@Model.UpdatedAt?.ToString("dd MMM yyyy HH:mm")</dd>
+        </dl>
+    </div>
+</div>
